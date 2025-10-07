@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>My Task Manager</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="saved.html">Saved</a></li>
+        <li><a href="#" id="about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <textarea id="taskInput" placeholder="Write your task here..."></textarea>
+    <div class="buttons">
+      <button id="addStay">Add (Stay)</button>
+      <button id="addGo">Add & Go to Saved</button>
+      <button id="clear">Clear</button>
+    </div>
+    <p class="info">💡 After adding, click “Saved” to see all your tasks!</p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

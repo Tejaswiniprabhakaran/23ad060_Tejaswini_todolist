@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Saved Tasks — My Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Saved Tasks</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html">← Back</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="wrap container">
+    <!-- New heading + subtitle -->
+    <section style="margin-bottom:16px">
+      <h2 style="margin:0 0 6px 0">All your tasks</h2>
+      <p style="margin:0;color:var(--muted)">View, complete, or delete tasks below. Celebrate when a task is done ✨</p>
+    </section>
+
+    <div id="savedList"></div>
+
+    <div style="display:flex;gap:8px;margin-top:18px;">
+      <button id="clearAll" class="btn-clear" style="background:#ffc9d0;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;">Clear All</button>
+      <a href="index.html" style="align-self:center;text-decoration:none;"><button class="btn-back" style="padding:10px 14px;border-radius:10px;border:2px solid #c6e6f5;background:#fff;cursor:pointer;">Add More</button></a>
+    </div>
+  </main>
+
+  <!-- Toast for celebrating completion -->
+  <div id="toast" aria-live="polite" role="status"></div>
+
+  <script>
+    const STORAGE_KEY = 'my_task_manager_tasks_v1';
+    const savedList = document.getElementById('savedList');
+    const clearAllBtn = document.getElementById('clearAll');
+    const toast = document.getElementById('toast');
+
+    function loadTasks() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveTasks(tasks) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function showToast(message = 'Hurray — Completed!') {
+      toast.textContent = message;
+      toast.classList.add('show');
+      // hide automatically after 2s
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function render() {
+      const tasks = loadTasks();
+      savedList.innerHTML = '';
+
+      if (tasks.length === 0) {
+        savedList.innerHTML = '<div class="empty-note">No saved tasks yet! Add some from Home.</div>';
+        return;
+      }
+
+      // show newest first
+      tasks.slice().reverse().forEach(task => {
+        const row = document.createElement('div');
+        row.className = 'task';
+
+        const left = document.createElement('div');
+        left.style.display = 'flex';
+        left.style.flexDirection = 'column';
+        left.style.gap = '6px';
+
+        const p = document.createElement('p');
+        p.textContent = task.text;
+        if (task.completed) p.classList.add('done');
+        p.style.margin = '0';
+
+        const meta = document.createElement('small');
+        const date = new Date(task.createdAt || Date.now());
+        meta.textContent = 'Added: ' + date.toLocaleString();
+        meta.style.color = 'var(--muted)';
+        meta.style.fontSize = '12px';
+
+        left.appendChild(p);
+        left.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex';
+        actions.style.gap = '8px';
+        actions.style.alignItems = 'center';
+
+        const chk = document.createElement('button');
+        chk.textContent = task.completed ? 'Undo' : 'Complete';
+        chk.className = 'action-btn';
+        chk.onclick = () => toggleComplete(task.id);
+
+        const del = document.createElement('button');
+        del.textContent = 'Delete';
+        del.className = 'action-btn muted';
+        del.onclick = () => deleteTask(task.id);
+
+        actions.append(chk, del);
+
+        row.append(left, actions);
+        savedList.appendChild(row);
+      });
+    }
+
+    function toggleComplete(id) {
+      const tasks = loadTasks().map(t => {
+        if (t.id === id) {
+          const now = { ...t, completed: !t.completed };
+          // show celebration only when switching from not-completed -> completed
+          if (!t.completed && now.completed) {
+            showToast('Hurray — Task completed! 🎉');
+          }
+          return now;
+        }
+        return t;
+      });
+      saveTasks(tasks);
+      render();
+    }
+
+    function deleteTask(id) {
+      const tasks = loadTasks().filter(t => t.id !== id);
+      saveTasks(tasks);
+      render();
+    }
+
+    clearAllBtn.addEventListener('click', () => {
+      if (confirm('Clear all tasks?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        render();
+      }
+    });
+
+    // update on storage change (if user has multiple tabs)
+    window.addEventListener('storage', render);
+
+    // initial render
+    render();
+  </script>
+</body>
+</html>
